@@ -50,6 +50,13 @@
       margin-bottom: 20px;
     }
 
+    header img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
     header h1 {
       font-size: 1.35rem;
       font-weight: 700;
@@ -79,6 +86,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    /* Segmented Mode Toggle */
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
     }
 
     .grid-2 {
@@ -116,6 +149,14 @@
 
     input:focus, select:focus {
       border-color: var(--accent);
+    }
+
+    .calc-preview {
+      font-size: 0.75rem;
+      color: var(--green-text);
+      margin-top: 8px;
+      text-align: right;
+      min-height: 18px;
     }
 
     .range-header {
@@ -233,7 +274,6 @@
       margin-bottom: 10px;
     }
 
-    /* Qualifying +EV Green Highlight */
     .market-card.positive-ev {
       background: var(--green-bg);
       border: 1.5px solid var(--green-border);
@@ -306,7 +346,8 @@
 <body>
   <div class="container">
     <header>
-      <h1>⚽ Dixon-Coles +EV Engine</h1>
+      <img src="/logo.svg" alt="+EV Logo" onerror="this.style.display='none'" />
+      <h1>Dixon-Coles +EV Engine</h1>
       <p>1X2, Goals &amp; BTTS Fair Odds Calculator</p>
     </header>
 
@@ -335,30 +376,53 @@
         </div>
       </div>
 
-      <!-- 2. Team Goal Averages -->
+      <!-- 2. Team Goal Stats (Averages or Raw Totals) -->
       <div class="card">
-        <div class="section-title">2. Team Goal Averages</div>
+        <div class="section-title">
+          <span>2. Team Goals</span>
+          <div class="mode-toggle">
+            <button type="button" class="mode-btn active" id="btnAvgMode">Averages</button>
+            <button type="button" class="mode-btn" id="btnTotalMode">Raw Totals</button>
+          </div>
+        </div>
+
+        <!-- Matches Played (Shown only in Raw Totals mode) -->
+        <div class="grid-2" id="matchesRow" style="display: none; margin-bottom: 10px;">
+          <div class="form-group">
+            <label for="homeMatches">Home Matches Played</label>
+            <input type="number" min="1" step="1" id="homeMatches" value="5" />
+          </div>
+          <div class="form-group">
+            <label for="awayMatches">Away Matches Played</label>
+            <input type="number" min="1" step="1" id="awayMatches" value="5" />
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="form-group">
-            <label for="homeScored">Home Scored (Avg)</label>
+            <label for="homeScored" id="lblHomeScored">Home Scored (Avg)</label>
             <input type="number" step="0.01" min="0" id="homeScored" placeholder="2.30" required />
           </div>
           <div class="form-group">
-            <label for="homeConceded">Home Conceded (Avg)</label>
+            <label for="homeConceded" id="lblHomeConceded">Home Conceded (Avg)</label>
             <input type="number" step="0.01" min="0" id="homeConceded" placeholder="0.75" required />
           </div>
         </div>
+
         <div class="grid-2" style="margin-top: 10px;">
           <div class="form-group">
-            <label for="awayScored">Away Scored (Avg)</label>
+            <label for="awayScored" id="lblAwayScored">Away Scored (Avg)</label>
             <input type="number" step="0.01" min="0" id="awayScored" placeholder="0.95" required />
           </div>
           <div class="form-group">
-            <label for="awayConceded">Away Conceded (Avg)</label>
+            <label for="awayConceded" id="lblAwayConceded">Away Conceded (Avg)</label>
             <input type="number" step="0.01" min="0" id="awayConceded" placeholder="2.05" required />
           </div>
         </div>
-        <div class="form-group" style="margin-top: 12px;">
+
+        <div class="calc-preview" id="avgPreview" style="display: none;"></div>
+
+        <div class="form-group" style="margin-top: 10px;">
           <div class="range-header">
             <label for="formWeight" style="margin:0;">Recent Form Weight (1–10)</label>
             <span class="range-badge" id="formWeightVal">5</span>
@@ -468,6 +532,87 @@
     const resultsDiv = document.getElementById('results');
     const submitBtn = document.getElementById('submitBtn');
 
+    // Averages vs Raw Totals Mode Elements
+    let inputMode = 'avg';
+    const btnAvgMode = document.getElementById('btnAvgMode');
+    const btnTotalMode = document.getElementById('btnTotalMode');
+    const matchesRow = document.getElementById('matchesRow');
+    const avgPreview = document.getElementById('avgPreview');
+
+    const homeMatchesInput = document.getElementById('homeMatches');
+    const awayMatchesInput = document.getElementById('awayMatches');
+    const homeScoredInput = document.getElementById('homeScored');
+    const homeConcededInput = document.getElementById('homeConceded');
+    const awayScoredInput = document.getElementById('awayScored');
+    const awayConcededInput = document.getElementById('awayConceded');
+
+    function updateModeUI(mode) {
+      inputMode = mode;
+      if (mode === 'total') {
+        btnTotalMode.classList.add('active');
+        btnAvgMode.classList.remove('active');
+        matchesRow.style.display = 'grid';
+        avgPreview.style.display = 'block';
+
+        document.getElementById('lblHomeScored').textContent = 'Home Total Scored';
+        document.getElementById('lblHomeConceded').textContent = 'Home Total Conceded';
+        document.getElementById('lblAwayScored').textContent = 'Away Total Scored';
+        document.getElementById('lblAwayConceded').textContent = 'Away Total Conceded';
+
+        homeScoredInput.step = '1';
+        homeConcededInput.step = '1';
+        awayScoredInput.step = '1';
+        awayConcededInput.step = '1';
+
+        homeScoredInput.placeholder = '11';
+        homeConcededInput.placeholder = '4';
+        awayScoredInput.placeholder = '5';
+        awayConcededInput.placeholder = '10';
+        updatePreview();
+      } else {
+        btnAvgMode.classList.add('active');
+        btnTotalMode.classList.remove('active');
+        matchesRow.style.display = 'none';
+        avgPreview.style.display = 'none';
+
+        document.getElementById('lblHomeScored').textContent = 'Home Scored (Avg)';
+        document.getElementById('lblHomeConceded').textContent = 'Home Conceded (Avg)';
+        document.getElementById('lblAwayScored').textContent = 'Away Scored (Avg)';
+        document.getElementById('lblAwayConceded').textContent = 'Away Conceded (Avg)';
+
+        homeScoredInput.step = '0.01';
+        homeConcededInput.step = '0.01';
+        awayScoredInput.step = '0.01';
+        awayConcededInput.step = '0.01';
+
+        homeScoredInput.placeholder = '2.30';
+        homeConcededInput.placeholder = '0.75';
+        awayScoredInput.placeholder = '0.95';
+        awayConcededInput.placeholder = '2.05';
+      }
+    }
+
+    function updatePreview() {
+      if (inputMode !== 'total') return;
+      const hM = Math.max(1, parseFloat(homeMatchesInput.value) || 5);
+      const aM = Math.max(1, parseFloat(awayMatchesInput.value) || 5);
+      const hS = parseFloat(homeScoredInput.value);
+      const hC = parseFloat(homeConcededInput.value);
+      const aS = parseFloat(awayScoredInput.value);
+      const aC = parseFloat(awayConcededInput.value);
+
+      if (!isNaN(hS) && !isNaN(hC) && !isNaN(aS) && !isNaN(aC)) {
+        avgPreview.textContent = `Auto Avg → Home: ${(hS / hM).toFixed(2)} / ${(hC / hM).toFixed(2)} | Away: ${(aS / aM).toFixed(2)} / ${(aC / aM).toFixed(2)}`;
+      } else {
+        avgPreview.textContent = 'Enter total goals scored & conceded to auto-divide';
+      }
+    }
+
+    btnAvgMode.addEventListener('click', () => updateModeUI('avg'));
+    btnTotalMode.addEventListener('click', () => updateModeUI('total'));
+    [homeMatchesInput, awayMatchesInput, homeScoredInput, homeConcededInput, awayScoredInput, awayConcededInput]
+      .forEach((el) => el.addEventListener('input', updatePreview));
+
     formWeightInput.addEventListener('input', () => {
       formWeightVal.textContent = formWeightInput.value;
     });
@@ -491,14 +636,28 @@
       submitBtn.disabled = true;
       submitBtn.textContent = 'Calculating...';
 
+      let hScoredVal = parseFloat(homeScoredInput.value);
+      let hConcededVal = parseFloat(homeConcededInput.value);
+      let aScoredVal = parseFloat(awayScoredInput.value);
+      let aConcededVal = parseFloat(awayConcededInput.value);
+
+      if (inputMode === 'total') {
+        const hMatches = Math.max(1, parseFloat(homeMatchesInput.value) || 5);
+        const aMatches = Math.max(1, parseFloat(awayMatchesInput.value) || 5);
+        hScoredVal = hScoredVal / hMatches;
+        hConcededVal = hConcededVal / hMatches;
+        aScoredVal = aScoredVal / aMatches;
+        aConcededVal = aConcededVal / aMatches;
+      }
+
       const payload = {
         leagueTier: document.getElementById('leagueTier').value,
         homeTeam: document.getElementById('homeTeam').value.trim() || 'Home',
         awayTeam: document.getElementById('awayTeam').value.trim() || 'Away',
-        homeScored: document.getElementById('homeScored').value,
-        homeConceded: document.getElementById('homeConceded').value,
-        awayScored: document.getElementById('awayScored').value,
-        awayConceded: document.getElementById('awayConceded').value,
+        homeScored: hScoredVal,
+        homeConceded: hConcededVal,
+        awayScored: aScoredVal,
+        awayConceded: aConcededVal,
         formWeight: document.getElementById('formWeight').value,
         customLine: customLineInput.value,
         bookieOdds: {
