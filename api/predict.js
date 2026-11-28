@@ -1,194 +1,179 @@
 export default function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed. Use POST.' });
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
   try {
     const {
-      leagueTier = 'major',
-      homeTeam = 'Home',
-      awayTeam = 'Away',
-      homeScored,
-      homeConceded,
-      awayScored,
-      awayConceded,
-      formWeight = 5,
-      customLine = '',
+      leagueTier = "major",
+      homeTeam = "Home Team",
+      awayTeam = "Away Team",
+      inputMode = "raw",
+      homeMatches = 10,
+      awayMatches = 10,
+      homeScored = 15,
+      homeConceded = 10,
+      awayScored = 12,
+      awayConceded = 13,
+      homeAvgScored,
+      homeAvgConceded,
+      awayAvgScored,
+      awayAvgConceded,
+      formWeight = 7.5,
       bookieOdds = {}
     } = req.body || {};
 
-    const hScored = parseFloat(homeScored);
-    const hConceded = parseFloat(homeConceded);
-    const aScored = parseFloat(awayScored);
-    const aConceded = parseFloat(awayConceded);
-    const weight = Math.min(10, Math.max(1, parseFloat(formWeight) || 5));
+    let hAttRaw, hDefRaw, aAttRaw, aDefRaw;
 
-    if ([hScored, hConceded, aScored, aConceded].some((v) => Number.isNaN(v) || v < 0)) {
-      return res.status(400).json({ error: 'Please enter valid non-negative goal values for both teams.' });
+    if (inputMode === "raw") {
+      const hm = Math.max(1, Number(homeMatches) || 1);
+      const am = Math.max(1, Number(awayMatches) || 1);
+      hAttRaw = Math.max(0.05, (Number(homeScored) || 0) / hm);
+      hDefRaw = Math.max(0.05, (Number(homeConceded) || 0) / hm);
+      aAttRaw = Math.max(0.05, (Number(awayScored) || 0) / am);
+      aDefRaw = Math.max(0.05, (Number(awayConceded) || 0) / am);
+    } else {
+      hAttRaw = Math.max(0.05, Number(homeAvgScored) || 0);
+      hDefRaw = Math.max(0.05, Number(homeAvgConceded) || 0);
+      aAttRaw = Math.max(0.05, Number(awayAvgScored) || 0);
+      aDefRaw = Math.max(0.05, Number(awayAvgConceded) || 0);
     }
 
-    // Recent Form Weight (1-10) shifts attack vs. opponent defense influence
-    const attackInfluence = 0.45 + (weight / 10) * 0.15;
-    const defenseInfluence = 1 - attackInfluence;
+    // 0-15 Form Points scale: 0 pts = 0.425, 7.5 pts (neutral) = 0.50, 15 pts = 0.575
+    const clampedPoints = Math.min(15, Math.max(0, Number(formWeight)));
+    const safePoints = Number.isFinite(clampedPoints) ? clampedPoints : 7.5;
+    const attackBias = 0.5 + (safePoints - 7.5) * 0.01;
+    const defenseBias = 1 - attackBias;
 
-    // Pure Home/Away split mode: multipliers set to 1.0 to avoid double-counting venue edge
+    // Pure Home/Away split multipliers (1.0) to avoid double-counting venue effects
     const HOME_ADVANTAGE = 1.0;
     const AWAY_FACTOR = 1.0;
 
-    const lambdaHome = Math.max(
-      0.05,
-      ((hScored * attackInfluence) + (aConceded * defenseInfluence)) * HOME_ADVANTAGE
-    );
-    const lambdaAway = Math.max(
-      0.05,
-      ((aScored * attackInfluence) + (hConceded * defenseInfluence)) * AWAY_FACTOR
-    );
+    // Blend attack scoring strength with opponent conceding pressure
+    const homeAttackStrength = attackBias * hAttRaw + defenseBias * aDefRaw;
+    const awayAttackStrength = attackBias * aAttRaw + defenseBias * hDefRaw;
 
-    // Dixon-Coles parameters
-    const RHO = -0.11;
-    const MAX_GOALS = 8;
+    // League baseline average per team (~1.35 goals)
+    const LEAGUE_AVG = 1.35;
+    const lambdaHome = Math.min(6.5, Math.max(0.15, (homeAttackStrength / LEAGUE_AVG) * LEAGUE_AVG * HOME_ADVANTAGE));
+    const lambdaAway = Math.min(6.5, Math.max(0.15, (awayAttackStrength / LEAGUE_AVG) * LEAGUE_AVG * AWAY_FACTOR));
 
-    function poissonPMF(k, lambda) {
-      let logP = -lambda + k * Math.log(lambda);
-      for (let i = 2; i <= k; i++) {
-        logP -= Math.log(i);
-      }
-      return Math.exp(logP);
-    }
+    // Poisson helper
+    const factorial = (n) => {
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    };
 
-    function dixonColesTau(x, y, muH, muA, rho) {
-      if (x === 0 && y === 0) return Math.max(0, 1 - muH * muA * rho);
-      if (x === 0 && y === 1) return Math.max(0, 1 + muH * rho);
-      if (x === 1 && y === 0) return Math.max(0, 1 + muA * rho);
-      if (x === 1 && y === 1) return Math.max(0, 1 - rho);
+    const poissonProb = (lambda, k) => {
+      return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+    };
+
+    // Dixon-Coles low-score correlation adjustment (tau)
+    const rho = -0.06;
+    const dixonColesTau = (x, y, lh, la) => {
+      if (x === 0 && y === 0) return Math.max(0.01, 1 - lh * la * rho);
+      if (x === 0 && y === 1) return Math.max(0.01, 1 + lh * rho);
+      if (x === 1 && y === 0) return Math.max(0.01, 1 + la * rho);
+      if (x === 1 && y === 1) return Math.max(0.01, 1 - rho);
       return 1;
-    }
+    };
 
-    // Build scoreline probability matrix (0..8 goals per side)
+    const maxGoals = 7;
     const matrix = [];
-    let matrixSum = 0;
-    let topScore = { score: '0 - 0', prob: 0 };
+    let totalProb = 0;
 
-    for (let h = 0; h <= MAX_GOALS; h++) {
-      const row = [];
-      const pH = poissonPMF(h, lambdaHome);
-      for (let a = 0; a <= MAX_GOALS; a++) {
-        const pA = poissonPMF(a, lambdaAway);
-        const tau = dixonColesTau(h, a, lambdaHome, lambdaAway, RHO);
-        const prob = pH * pA * tau;
-        row.push(prob);
-        matrixSum += prob;
-        if (prob > topScore.prob) {
-          topScore = { score: `${h} - ${a}`, prob };
-        }
-      }
-      matrix.push(row);
-    }
-
-    // Normalize matrix so total probability equals 1.0
-    for (let h = 0; h <= MAX_GOALS; h++) {
-      for (let a = 0; a <= MAX_GOALS; a++) {
-        matrix[h][a] /= matrixSum;
+    for (let h = 0; h <= maxGoals; h++) {
+      for (let a = 0; a <= maxGoals; a++) {
+        const baseP = poissonProb(lambdaHome, h) * poissonProb(lambdaAway, a);
+        const adjP = baseP * dixonColesTau(h, a, lambdaHome, lambdaAway);
+        matrix.push({ h, a, prob: adjP });
+        totalProb += adjP;
       }
     }
-    const normalizedTopProb = topScore.prob / matrixSum;
 
-    // Aggregate market probabilities
+    // Normalize probabilities so matrix sums to 1.0
+    matrix.forEach((cell) => {
+      cell.prob = cell.prob / totalProb;
+    });
+
     let probHomeWin = 0;
     let probDraw = 0;
     let probAwayWin = 0;
-    let probBTTSYes = 0;
     let probOver15 = 0;
     let probUnder25 = 0;
+    let probBttsYes = 0;
+    let topScore = { h: 1, a: 1, prob: 0 };
 
-    const parsedLine = parseFloat(customLine);
-    const hasCustomLine = !Number.isNaN(parsedLine) && parsedLine > 0;
-    let probCustomOver = 0;
-    let probCustomUnder = 0;
+    for (const cell of matrix) {
+      const { h, a, prob } = cell;
+      if (h > a) probHomeWin += prob;
+      else if (h === a) probDraw += prob;
+      else probAwayWin += prob;
 
-    for (let h = 0; h <= MAX_GOALS; h++) {
-      for (let a = 0; a <= MAX_GOALS; a++) {
-        const p = matrix[h][a];
-        const totalGoals = h + a;
+      if (h + a > 1.5) probOver15 += prob;
+      if (h + a < 2.5) probUnder25 += prob;
+      if (h > 0 && a > 0) probBttsYes += prob;
 
-        if (h > a) probHomeWin += p;
-        else if (h === a) probDraw += p;
-        else probAwayWin += p;
-
-        if (h > 0 && a > 0) probBTTSYes += p;
-        if (totalGoals > 1.5) probOver15 += p;
-        if (totalGoals < 2.5) probUnder25 += p;
-
-        if (hasCustomLine) {
-          if (totalGoals > parsedLine) probCustomOver += p;
-          if (totalGoals < parsedLine) probCustomUnder += p;
-        }
+      if (prob > topScore.prob) {
+        topScore = { h, a, prob };
       }
     }
 
-    const probGate = leagueTier === 'lower' ? 60 : 55;
+    const minGate = leagueTier === "lower" ? 0.6 : 0.55;
 
-    function buildMarket(key, label, rawProb, oddInput) {
-      const probPct = Number((rawProb * 100).toFixed(1));
-      const fairOdds = rawProb > 0.0001 ? 1 / rawProb : 99.99;
-      const oddVal = parseFloat(oddInput);
-      const validOdd = !Number.isNaN(oddVal) && oddVal > 1;
-      const evPct = validOdd ? Number((((rawProb * oddVal) - 1) * 100).toFixed(1)) : null;
-      const meetsGate = probPct >= probGate;
-      const isPositiveEV = validOdd && evPct > 0 && meetsGate;
+    const buildMarket = (key, label, prob) => {
+      const fairOdds = prob > 0.001 ? Number((1 / prob).toFixed(2)) : 99.0;
+      const bookieRaw = Number(bookieOdds[key]);
+      const hasBookie = Number.isFinite(bookieRaw) && bookieRaw > 1;
+      const evPercent = hasBookie ? Number(((prob * bookieRaw - 1) * 100).toFixed(1)) : null;
+      const passesGate = prob >= minGate;
+      const isPositiveEv = hasBookie && evPercent > 0;
 
       return {
         key,
         label,
-        probability: probPct,
-        fairOdds: Number(fairOdds.toFixed(2)),
-        bookieOdds: validOdd ? oddVal : null,
-        evPercent: evPct,
-        meetsGate,
-        isPositiveEV
+        prob: Number((prob * 100).toFixed(1)),
+        fairOdds,
+        bookieOdds: hasBookie ? bookieRaw : null,
+        evPercent,
+        passesGate,
+        isValueBet: passesGate && isPositiveEv
       };
-    }
+    };
 
     const markets = [
-      buildMarket('1', `${homeTeam} Win (1)`, probHomeWin, bookieOdds['1']),
-      buildMarket('X', 'Draw (X)', probDraw, bookieOdds['X']),
-      buildMarket('2', `${awayTeam} Win (2)`, probAwayWin, bookieOdds['2']),
-      buildMarket('BTTS_YES', 'BTTS - Yes', probBTTSYes, bookieOdds['BTTS_YES'])
+      buildMarket("under25", "Under 2.5 Goals", probUnder25),
+      buildMarket("over15", "Over 1.5 Goals", probOver15),
+      buildMarket("homeWin", `${homeTeam} Win (1)`, probHomeWin),
+      buildMarket("draw", "Draw (X)", probDraw),
+      buildMarket("awayWin", `${awayTeam} Win (2)`, probAwayWin),
+      buildMarket("bttsYes", "BTTS - Yes", probBttsYes)
     ];
 
-    if (hasCustomLine) {
-      markets.push(
-        buildMarket('CUSTOM_OVER', `Over ${parsedLine} Goals`, probCustomOver, bookieOdds['CUSTOM_OVER']),
-        buildMarket('CUSTOM_UNDER', `Under ${parsedLine} Goals`, probCustomUnder, bookieOdds['CUSTOM_UNDER'])
-      );
-    } else {
-      markets.push(
-        buildMarket('OVER_15', 'Over 1.5 Goals', probOver15, bookieOdds['OVER_15']),
-        buildMarket('UNDER_25', 'Under 2.5 Goals', probUnder25, bookieOdds['UNDER_25'])
-      );
-    }
-
     return res.status(200).json({
-      match: {
-        homeTeam,
-        awayTeam,
-        leagueTier,
-        probGate,
-        formWeight: weight,
-        mode: 'home-away-splits-1.0'
+      matchup: `${homeTeam} vs ${awayTeam}`,
+      leagueTier,
+      minGatePercent: Math.round(minGate * 100),
+      formPoints: safePoints,
+      derivedAverages: {
+        homeScored: Number(hAttRaw.toFixed(2)),
+        homeConceded: Number(hDefRaw.toFixed(2)),
+        awayScored: Number(aAttRaw.toFixed(2)),
+        awayConceded: Number(aDefRaw.toFixed(2))
       },
-      expectedGoals: {
+      xg: {
         home: Number(lambdaHome.toFixed(2)),
         away: Number(lambdaAway.toFixed(2)),
         total: Number((lambdaHome + lambdaAway).toFixed(2))
       },
-      mostLikelyScore: {
-        score: topScore.score,
-        probability: Number((normalizedTopProb * 100).toFixed(1))
+      topScoreline: {
+        score: `${topScore.h} - ${topScore.a}`,
+        prob: Number((topScore.prob * 100).toFixed(1))
       },
       markets
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Unexpected server error.' });
+    return res.status(500).json({ error: err.message || "Prediction error" });
   }
 }
