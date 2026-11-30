@@ -8,68 +8,53 @@ export default function handler(req, res) {
       leagueTier = "major",
       homeTeam = "Home Team",
       awayTeam = "Away Team",
-      inputMode = "raw",
-      homeMatches = 10,
-      awayMatches = 10,
-      homeScored = 15,
-      homeConceded = 10,
-      awayScored = 12,
-      awayConceded = 13,
-      homeAvgScored,
-      homeAvgConceded,
-      awayAvgScored,
-      awayAvgConceded,
-      formWeight = 7.5,
+      homeAvgScored = 1.5,
+      homeAvgConceded = 1.0,
+      awayAvgScored = 1.2,
+      awayAvgConceded = 1.3,
+      homeFormPoints = 7.5,
+      awayFormPoints = 7.5,
       bookieOdds = {}
     } = req.body || {};
 
-    let hAttRaw, hDefRaw, aAttRaw, aDefRaw;
+    // Clamp per-game averages safely
+    const hAtt = Math.min(5.0, Math.max(0.1, Number(homeAvgScored) || 0.1));
+    const hDef = Math.min(5.0, Math.max(0.1, Number(homeAvgConceded) || 0.1));
+    const aAtt = Math.min(5.0, Math.max(0.1, Number(awayAvgScored) || 0.1));
+    const aDef = Math.min(5.0, Math.max(0.1, Number(awayAvgConceded) || 0.1));
 
-    if (inputMode === "raw") {
-      const hm = Math.max(1, Number(homeMatches) || 1);
-      const am = Math.max(1, Number(awayMatches) || 1);
-      hAttRaw = Math.max(0.05, (Number(homeScored) || 0) / hm);
-      hDefRaw = Math.max(0.05, (Number(homeConceded) || 0) / hm);
-      aAttRaw = Math.max(0.05, (Number(awayScored) || 0) / am);
-      aDefRaw = Math.max(0.05, (Number(awayConceded) || 0) / am);
-    } else {
-      hAttRaw = Math.max(0.05, Number(homeAvgScored) || 0);
-      hDefRaw = Math.max(0.05, Number(homeAvgConceded) || 0);
-      aAttRaw = Math.max(0.05, Number(awayAvgScored) || 0);
-      aDefRaw = Math.max(0.05, Number(awayAvgConceded) || 0);
-    }
+    // Estimate realistic league baseline from the 4 team averages (bounded 1.05 - 1.75)
+    const rawPoolAvg = (hAtt + hDef + aAtt + aDef) / 4;
+    const LEAGUE_AVG = Math.min(1.75, Math.max(1.05, rawPoolAvg));
 
-    // 0-15 Form Points scale: 0 pts = 0.425, 7.5 pts (neutral) = 0.50, 15 pts = 0.575
-    const clampedPoints = Math.min(15, Math.max(0, Number(formWeight)));
-    const safePoints = Number.isFinite(clampedPoints) ? clampedPoints : 7.5;
-    const attackBias = 0.5 + (safePoints - 7.5) * 0.01;
-    const defenseBias = 1 - attackBias;
+    // 0-15 Form Points -> ±12% momentum multiplier (0 pts = 0.88x, 7.5 pts = 1.00x, 15 pts = 1.12x)
+    const clampPts = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(15, Math.max(0, n)) : 7.5;
+    };
 
-    // Pure Home/Away split multipliers (1.0) to avoid double-counting venue effects
-    const HOME_ADVANTAGE = 1.0;
-    const AWAY_FACTOR = 1.0;
+    const hPts = clampPts(homeFormPoints);
+    const aPts = clampPts(awayFormPoints);
 
-    // Blend attack scoring strength with opponent conceding pressure
-    const homeAttackStrength = attackBias * hAttRaw + defenseBias * aDefRaw;
-    const awayAttackStrength = attackBias * aAttRaw + defenseBias * hDefRaw;
+    const hFormMult = 1 + ((hPts - 7.5) / 7.5) * 0.12;
+    const aFormMult = 1 + ((aPts - 7.5) / 7.5) * 0.12;
 
-    // League baseline average per team (~1.35 goals)
-    const LEAGUE_AVG = 1.35;
-    const lambdaHome = Math.min(6.5, Math.max(0.15, (homeAttackStrength / LEAGUE_AVG) * LEAGUE_AVG * HOME_ADVANTAGE));
-    const lambdaAway = Math.min(6.5, Math.max(0.15, (awayAttackStrength / LEAGUE_AVG) * LEAGUE_AVG * AWAY_FACTOR));
+    // True multiplicative Poisson using Home/Away split averages (no double venue multiplier)
+    const rawLambdaHome = ((hAtt * aDef) / LEAGUE_AVG) * hFormMult;
+    const rawLambdaAway = ((aAtt * hDef) / LEAGUE_AVG) * aFormMult;
 
-    // Poisson helper
+    const lambdaHome = Math.min(5.5, Math.max(0.15, rawLambdaHome));
+    const lambdaAway = Math.min(5.5, Math.max(0.15, rawLambdaAway));
+
     const factorial = (n) => {
       let r = 1;
       for (let i = 2; i <= n; i++) r *= i;
       return r;
     };
 
-    const poissonProb = (lambda, k) => {
-      return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
-    };
+    const poissonProb = (lambda, k) => (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
 
-    // Dixon-Coles low-score correlation adjustment (tau)
+    // Dixon-Coles low-score correlation adjustment
     const rho = -0.06;
     const dixonColesTau = (x, y, lh, la) => {
       if (x === 0 && y === 0) return Math.max(0.01, 1 - lh * la * rho);
@@ -85,16 +70,14 @@ export default function handler(req, res) {
 
     for (let h = 0; h <= maxGoals; h++) {
       for (let a = 0; a <= maxGoals; a++) {
-        const baseP = poissonProb(lambdaHome, h) * poissonProb(lambdaAway, a);
-        const adjP = baseP * dixonColesTau(h, a, lambdaHome, lambdaAway);
-        matrix.push({ h, a, prob: adjP });
-        totalProb += adjP;
+        const p = poissonProb(lambdaHome, h) * poissonProb(lambdaAway, a) * dixonColesTau(h, a, lambdaHome, lambdaAway);
+        matrix.push({ h, a, prob: p });
+        totalProb += p;
       }
     }
 
-    // Normalize probabilities so matrix sums to 1.0
     matrix.forEach((cell) => {
-      cell.prob = cell.prob / totalProb;
+      cell.prob /= totalProb;
     });
 
     let probHomeWin = 0;
@@ -129,6 +112,7 @@ export default function handler(req, res) {
       const evPercent = hasBookie ? Number(((prob * bookieRaw - 1) * 100).toFixed(1)) : null;
       const passesGate = prob >= minGate;
       const isPositiveEv = hasBookie && evPercent > 0;
+      const isTrapWarning = hasBookie && evPercent > 22;
 
       return {
         key,
@@ -138,30 +122,26 @@ export default function handler(req, res) {
         bookieOdds: hasBookie ? bookieRaw : null,
         evPercent,
         passesGate,
-        isValueBet: passesGate && isPositiveEv
+        isValueBet: passesGate && isPositiveEv,
+        isTrapWarning
       };
     };
 
     const markets = [
-      buildMarket("under25", "Under 2.5 Goals", probUnder25),
-      buildMarket("over15", "Over 1.5 Goals", probOver15),
       buildMarket("homeWin", `${homeTeam} Win (1)`, probHomeWin),
       buildMarket("draw", "Draw (X)", probDraw),
       buildMarket("awayWin", `${awayTeam} Win (2)`, probAwayWin),
+      buildMarket("under25", "Under 2.5 Goals", probUnder25),
+      buildMarket("over15", "Over 1.5 Goals", probOver15),
       buildMarket("bttsYes", "BTTS - Yes", probBttsYes)
     ];
 
     return res.status(200).json({
       matchup: `${homeTeam} vs ${awayTeam}`,
-      leagueTier,
       minGatePercent: Math.round(minGate * 100),
-      formPoints: safePoints,
-      derivedAverages: {
-        homeScored: Number(hAttRaw.toFixed(2)),
-        homeConceded: Number(hDefRaw.toFixed(2)),
-        awayScored: Number(aAttRaw.toFixed(2)),
-        awayConceded: Number(aDefRaw.toFixed(2))
-      },
+      leagueAvgUsed: Number(LEAGUE_AVG.toFixed(2)),
+      homeFormPoints: hPts,
+      awayFormPoints: aPts,
       xg: {
         home: Number(lambdaHome.toFixed(2)),
         away: Number(lambdaAway.toFixed(2)),
