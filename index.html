@@ -16,9 +16,9 @@
       --text: #eef7f2;
       --muted: #93b5a5;
       --accent: #19c37d;
-      --accent-dark: #0c7a4c;
       --green-bg: rgba(25, 195, 125, 0.14);
       --warn: #f5b942;
+      --warn-bg: rgba(245, 185, 66, 0.14);
       --danger: #ef5350;
     }
 
@@ -122,51 +122,17 @@
     .mt-10 { margin-top: 10px; }
     .mt-12 { margin-top: 12px; }
 
-    .mode-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .mode-btn {
-      padding: 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--green-bg);
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .preview-box {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--green-bg);
-      border: 1px solid rgba(25, 195, 125, 0.35);
-      font-size: 0.8rem;
-      color: #b8f2d8;
-    }
-
     .slider-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .slider-val {
       font-weight: 700;
       color: var(--accent);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     input[type="range"] {
@@ -259,7 +225,7 @@
     }
 
     .stat-box strong {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--text);
     }
 
@@ -274,6 +240,11 @@
     .market-card.value-pick {
       background: var(--green-bg);
       border-color: var(--accent);
+    }
+
+    .market-card.trap-pick {
+      background: var(--warn-bg);
+      border-color: var(--warn);
     }
 
     .market-top {
@@ -304,6 +275,11 @@
       color: #04120b;
     }
 
+    .badge.warn {
+      background: var(--warn);
+      color: #1c1302;
+    }
+
     .market-metrics {
       display: flex;
       flex-wrap: wrap;
@@ -314,6 +290,12 @@
 
     .market-metrics strong {
       color: var(--text);
+    }
+
+    .trap-note {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--warn);
     }
 
     footer {
@@ -330,7 +312,7 @@
       <img src="logo.svg" alt="+EV Football Logo" />
       <div>
         <h1>+EV Football Predictor</h1>
-        <p>Dixon-Coles Poisson • Home/Away Split Engine</p>
+        <p>Multiplicative Dixon-Coles • Averages Engine</p>
       </div>
     </header>
 
@@ -348,133 +330,104 @@
       <div class="grid-2 mt-10">
         <div>
           <label for="homeTeam">Home Team</label>
-          <input type="text" id="homeTeam" value="Home Team" placeholder="e.g. Pogradeci" />
+          <input type="text" id="homeTeam" value="Home Team" placeholder="e.g. Brighton" />
         </div>
         <div>
           <label for="awayTeam">Away Team</label>
-          <input type="text" id="awayTeam" value="Away Team" placeholder="e.g. KF Iliria" />
+          <input type="text" id="awayTeam" value="Away Team" placeholder="e.g. Newcastle" />
         </div>
       </div>
     </div>
 
-    <!-- Section 2: Split Stats & 5-Match Form Points -->
+    <!-- Section 2: Per-Game Split Averages & Dual Form -->
     <div class="card">
-      <div class="section-title">2. Home/Away Split Stats &amp; Form</div>
+      <div class="section-title">2. Home/Away Averages (Per Game)</div>
 
-      <div class="mode-toggle">
-        <button type="button" id="btnRaw" class="mode-btn active" onclick="setMode('raw')">Raw Totals (P / F / A)</button>
-        <button type="button" id="btnAvg" class="mode-btn" onclick="setMode('avg')">Averages (Per Game)</button>
-      </div>
-
-      <!-- Raw Totals Inputs -->
-      <div id="rawInputs">
-        <div class="grid-2">
-          <div>
-            <label for="homeMatches">Home Matches (P)</label>
-            <input type="number" id="homeMatches" value="10" min="1" step="1" oninput="updatePreview()" />
-          </div>
-          <div>
-            <label for="awayMatches">Away Matches (P)</label>
-            <input type="number" id="awayMatches" value="10" min="1" step="1" oninput="updatePreview()" />
-          </div>
+      <div class="grid-2">
+        <div>
+          <label for="homeAvgScored">Home Avg Scored</label>
+          <input type="number" id="homeAvgScored" value="1.50" min="0" step="0.01" />
         </div>
-
-        <div class="grid-2 mt-10">
-          <div>
-            <label for="homeScored">Home Scored (F)</label>
-            <input type="number" id="homeScored" value="15" min="0" step="1" oninput="updatePreview()" />
-          </div>
-          <div>
-            <label for="awayScored">Away Scored (F)</label>
-            <input type="number" id="awayScored" value="12" min="0" step="1" oninput="updatePreview()" />
-          </div>
-        </div>
-
-        <div class="grid-2 mt-10">
-          <div>
-            <label for="homeConceded">Home Conceded (A)</label>
-            <input type="number" id="homeConceded" value="10" min="0" step="1" oninput="updatePreview()" />
-          </div>
-          <div>
-            <label for="awayConceded">Away Conceded (A)</label>
-            <input type="number" id="awayConceded" value="13" min="0" step="1" oninput="updatePreview()" />
-          </div>
-        </div>
-
-        <div id="rawPreview" class="preview-box">
-          Auto Avg → Home: 1.50 / 1.00 | Away: 1.20 / 1.30
+        <div>
+          <label for="awayAvgScored">Away Avg Scored</label>
+          <input type="number" id="awayAvgScored" value="1.20" min="0" step="0.01" />
         </div>
       </div>
 
-      <!-- Averages Inputs -->
-      <div id="avgInputs" style="display:none;">
-        <div class="grid-2">
-          <div>
-            <label for="homeAvgScored">Home Avg Scored</label>
-            <input type="number" id="homeAvgScored" value="1.50" min="0" step="0.01" />
-          </div>
-          <div>
-            <label for="awayAvgScored">Away Avg Scored</label>
-            <input type="number" id="awayAvgScored" value="1.20" min="0" step="0.01" />
-          </div>
+      <div class="grid-2 mt-10">
+        <div>
+          <label for="homeAvgConceded">Home Avg Conceded</label>
+          <input type="number" id="homeAvgConceded" value="1.00" min="0" step="0.01" />
         </div>
-        <div class="grid-2 mt-10">
-          <div>
-            <label for="homeAvgConceded">Home Avg Conceded</label>
-            <input type="number" id="homeAvgConceded" value="1.00" min="0" step="0.01" />
-          </div>
-          <div>
-            <label for="awayAvgConceded">Away Avg Conceded</label>
-            <input type="number" id="awayAvgConceded" value="1.30" min="0" step="0.01" />
-          </div>
+        <div>
+          <label for="awayAvgConceded">Away Avg Conceded</label>
+          <input type="number" id="awayAvgConceded" value="1.30" min="0" step="0.01" />
         </div>
       </div>
 
-      <!-- 0-15 Form Points Slider -->
+      <!-- Home 5-Match Form Points -->
       <div class="mt-12">
         <div class="slider-header">
-          <label for="formWeight" style="margin:0;">5-Match Form Points (0–15)</label>
-          <span id="formVal" class="slider-val">8 pts</span>
+          <label for="homeFormPoints" style="margin:0;">Home 5-Match Form (0–15)</label>
+          <span id="homeFormVal" class="slider-val">8 pts</span>
         </div>
         <input
           type="range"
-          id="formWeight"
+          id="homeFormPoints"
           min="0"
           max="15"
           step="1"
           value="8"
-          oninput="document.getElementById('formVal').innerText = this.value + ' pts'"
+          oninput="document.getElementById('homeFormVal').innerText = this.value + ' pts'"
         />
-        <div class="hint">Last 5 FT games on H2H: W = 3 pts, D = 1 pt, L = 0 pts (Max = 15 pts; 7–8 = neutral).</div>
       </div>
+
+      <!-- Away 5-Match Form Points -->
+      <div class="mt-10">
+        <div class="slider-header">
+          <label for="awayFormPoints" style="margin:0;">Away 5-Match Form (0–15)</label>
+          <span id="awayFormVal" class="slider-val">8 pts</span>
+        </div>
+        <input
+          type="range"
+          id="awayFormPoints"
+          min="0"
+          max="15"
+          step="1"
+          value="8"
+          oninput="document.getElementById('awayFormVal').innerText = this.value + ' pts'"
+        />
+      </div>
+
+      <div class="hint">Top 5 FT games on H2H for each team: W = 3 pts, D = 1 pt, L = 0 pts (7–8 = neutral).</div>
     </div>
 
     <!-- Section 3: Optional Bookie Odds -->
     <div class="card">
       <button type="button" class="collapse-btn" onclick="toggleOdds()">
-        + Add Bookie Odds (Optional — For +EV %)
+        + Add Bookie Odds (Target 1.50 – 1.95)
       </button>
 
-      <div id="oddsPanel" class="odds-panel">
+      <div id="oddsPanel" class="odds-panel open">
         <div class="grid-3">
           <div>
             <label for="oddHome">Home Win (1)</label>
-            <input type="number" id="oddHome" step="0.01" min="1.01" placeholder="e.g. 1.85" />
+            <input type="number" id="oddHome" step="0.01" min="1.01" placeholder="e.g. 1.75" />
           </div>
           <div>
             <label for="oddDraw">Draw (X)</label>
-            <input type="number" id="oddDraw" step="0.01" min="1.01" placeholder="e.g. 3.40" />
+            <input type="number" id="oddDraw" step="0.01" min="1.01" placeholder="e.g. 3.60" />
           </div>
           <div>
             <label for="oddAway">Away Win (2)</label>
-            <input type="number" id="oddAway" step="0.01" min="1.01" placeholder="e.g. 4.20" />
+            <input type="number" id="oddAway" step="0.01" min="1.01" placeholder="e.g. 4.50" />
           </div>
         </div>
 
         <div class="grid-3 mt-10">
           <div>
             <label for="oddUnder25">Under 2.5</label>
-            <input type="number" id="oddUnder25" step="0.01" min="1.01" placeholder="e.g. 1.90" />
+            <input type="number" id="oddUnder25" step="0.01" min="1.01" placeholder="e.g. 1.85" />
           </div>
           <div>
             <label for="oddOver15">Over 1.5</label>
@@ -518,29 +471,6 @@
   </div>
 
   <script>
-    let currentMode = "raw";
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById("btnRaw").classList.toggle("active", mode === "raw");
-      document.getElementById("btnAvg").classList.toggle("active", mode === "avg");
-      document.getElementById("rawInputs").style.display = mode === "raw" ? "block" : "none";
-      document.getElementById("avgInputs").style.display = mode === "avg" ? "block" : "none";
-      if (mode === "raw") updatePreview();
-    }
-
-    function updatePreview() {
-      const hm = Math.max(1, Number(document.getElementById("homeMatches").value) || 1);
-      const am = Math.max(1, Number(document.getElementById("awayMatches").value) || 1);
-      const hs = Number(document.getElementById("homeScored").value) || 0;
-      const hc = Number(document.getElementById("homeConceded").value) || 0;
-      const as = Number(document.getElementById("awayScored").value) || 0;
-      const ac = Number(document.getElementById("awayConceded").value) || 0;
-
-      document.getElementById("rawPreview").innerText =
-        `Auto Avg → Home: ${(hs / hm).toFixed(2)} / ${(hc / hm).toFixed(2)} | Away: ${(as / am).toFixed(2)} / ${(ac / am).toFixed(2)}`;
-    }
-
     function toggleOdds() {
       document.getElementById("oddsPanel").classList.toggle("open");
     }
@@ -561,18 +491,12 @@
         leagueTier: document.getElementById("leagueTier").value,
         homeTeam: document.getElementById("homeTeam").value.trim() || "Home Team",
         awayTeam: document.getElementById("awayTeam").value.trim() || "Away Team",
-        inputMode: currentMode,
-        homeMatches: Number(document.getElementById("homeMatches").value),
-        awayMatches: Number(document.getElementById("awayMatches").value),
-        homeScored: Number(document.getElementById("homeScored").value),
-        homeConceded: Number(document.getElementById("homeConceded").value),
-        awayScored: Number(document.getElementById("awayScored").value),
-        awayConceded: Number(document.getElementById("awayConceded").value),
         homeAvgScored: Number(document.getElementById("homeAvgScored").value),
         homeAvgConceded: Number(document.getElementById("homeAvgConceded").value),
         awayAvgScored: Number(document.getElementById("awayAvgScored").value),
         awayAvgConceded: Number(document.getElementById("awayAvgConceded").value),
-        formWeight: Number(document.getElementById("formWeight").value),
+        homeFormPoints: Number(document.getElementById("homeFormPoints").value),
+        awayFormPoints: Number(document.getElementById("awayFormPoints").value),
         bookieOdds: {
           homeWin: Number(document.getElementById("oddHome").value) || null,
           draw: Number(document.getElementById("oddDraw").value) || null,
@@ -606,7 +530,8 @@
 
     function renderResults(data) {
       document.getElementById("results").style.display = "block";
-      document.getElementById("resMatchTitle").innerText = `${data.matchup} (${data.formPoints} Form Pts)`;
+      document.getElementById("resMatchTitle").innerText =
+        `${data.matchup} (${data.homeFormPoints} vs ${data.awayFormPoints} Form)`;
       document.getElementById("resXg").innerText = `${data.xg.home} - ${data.xg.away}`;
       document.getElementById("resTopScore").innerText = `${data.topScoreline.score} (${data.topScoreline.prob}%)`;
       document.getElementById("resGate").innerText = `${data.minGatePercent}% Min`;
@@ -616,12 +541,18 @@
 
       data.markets.forEach((m) => {
         const card = document.createElement("div");
-        card.className = "market-card" + (m.isValueBet ? " value-pick" : "");
+        let cardClass = "market-card";
+        if (m.isValueBet && m.isTrapWarning) cardClass += " trap-pick";
+        else if (m.isValueBet) cardClass += " value-pick";
+        card.className = cardClass;
 
         let badgeText = m.passesGate ? "Passes Gate" : "Below Gate";
         let badgeClass = "badge";
 
-        if (m.isValueBet) {
+        if (m.isValueBet && m.isTrapWarning) {
+          badgeText = `High EV (+${m.evPercent}%) ⚠️`;
+          badgeClass = "badge warn";
+        } else if (m.isValueBet) {
           badgeText = `+EV (+${m.evPercent}%)`;
           badgeClass = "badge green";
         } else if (m.evPercent !== null) {
@@ -631,6 +562,10 @@
         const oddsInfo = m.bookieOdds !== null
           ? `<span>Bookie: <strong>${m.bookieOdds.toFixed(2)}</strong></span>`
           : `<span>Bookie: <strong>—</strong></span>`;
+
+        const trapHtml = (m.isValueBet && m.isTrapWarning)
+          ? `<div class="trap-note">⚠️ EV above +22% — verify averages, injuries & lineup news before betting.</div>`
+          : "";
 
         card.innerHTML = `
           <div class="market-top">
@@ -642,6 +577,7 @@
             <span>Fair Odds: <strong>${m.fairOdds.toFixed(2)}</strong></span>
             ${oddsInfo}
           </div>
+          ${trapHtml}
         `;
 
         list.appendChild(card);
