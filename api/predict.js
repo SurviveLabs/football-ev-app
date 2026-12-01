@@ -112,7 +112,7 @@ export default function handler(req, res) {
       const evPercent = hasBookie ? Number(((prob * bookieRaw - 1) * 100).toFixed(1)) : null;
       const passesGate = prob >= minGate;
       const isPositiveEv = hasBookie && evPercent > 0;
-      const isTrapWarning = hasBookie && evPercent > 22;
+      const isTrapWarning = hasBookie && evPercent > 30;
 
       return {
         key,
