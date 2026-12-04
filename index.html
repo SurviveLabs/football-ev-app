@@ -19,12 +19,7 @@
       --warn-bg: rgba(245, 185, 66, 0.14);
       --danger: #ef5350;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       padding: 14px;
@@ -34,28 +29,29 @@
       line-height: 1.45;
       padding-bottom: 52px;
     }
-
-    .app {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
+    .app { max-width: 560px; margin: 0 auto; }
     header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
+    header h1 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    header p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(239, 83, 80, 0.2);
+      color: #ff9e9c;
+      white-space: nowrap;
     }
-
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
+    .status-pill.ok {
+      background: rgba(25, 195, 125, 0.2);
+      color: var(--accent);
     }
-
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -63,7 +59,6 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-
     .section-title {
       font-size: 0.82rem;
       font-weight: 700;
@@ -72,14 +67,7 @@
       letter-spacing: 0.04em;
       margin-bottom: 10px;
     }
-
-    label {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%;
       padding: 10px 11px;
@@ -90,21 +78,11 @@
       font-size: 0.94rem;
       outline: none;
     }
-
-    input:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    input:focus, select:focus { border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mt-8 { margin-top: 8px; }
     .mt-10 { margin-top: 10px; }
     .mt-12 { margin-top: 12px; }
-
     .quick-box {
       background: rgba(25, 195, 125, 0.06);
       border: 1px dashed var(--border);
@@ -112,41 +90,21 @@
       padding: 10px;
       margin-bottom: 12px;
     }
-
     .quick-box-title {
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 6px;
     }
-
     .slider-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 4px;
     }
-
-    .slider-val {
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 0.9rem;
-    }
-
-    input[type="range"] {
-      padding: 0;
-      height: 28px;
-      background: transparent;
-      border: none;
-      accent-color: var(--accent);
-    }
-
-    .hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
+    .slider-val { font-weight: 700; color: var(--accent); font-size: 0.9rem; }
+    input[type="range"] { padding: 0; height: 28px; background: transparent; border: none; accent-color: var(--accent); }
+    .hint { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
     .calc-btn {
       width: 100%;
       padding: 14px;
@@ -158,7 +116,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-
     .error-banner {
       display: none;
       padding: 11px 12px;
@@ -169,18 +126,8 @@
       font-size: 0.85rem;
       margin-bottom: 12px;
     }
-
-    #results {
-      display: none;
-    }
-
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    #results { display: none; }
+    .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -188,18 +135,8 @@
       padding: 9px;
       text-align: center;
     }
-
-    .stat-box span {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .stat-box strong {
-      font-size: 0.94rem;
-      color: var(--text);
-    }
-
+    .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .stat-box strong { font-size: 0.94rem; color: var(--text); }
     .sample-alert {
       background: var(--warn-bg);
       border: 1px solid var(--warn);
@@ -209,7 +146,6 @@
       font-size: 0.78rem;
       margin-bottom: 10px;
     }
-
     .market-card {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -217,30 +153,10 @@
       padding: 11px 12px;
       margin-bottom: 8px;
     }
-
-    .market-card.value-pick {
-      background: var(--green-bg);
-      border-color: var(--accent);
-    }
-
-    .market-card.trap-pick {
-      background: var(--warn-bg);
-      border-color: var(--warn);
-    }
-
-    .market-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .market-name {
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
+    .market-card.value-pick { background: var(--green-bg); border-color: var(--accent); }
+    .market-card.trap-pick { background: var(--warn-bg); border-color: var(--warn); }
+    .market-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .market-name { font-weight: 700; font-size: 0.92rem; }
     .badge {
       font-size: 0.71rem;
       font-weight: 700;
@@ -250,48 +166,22 @@
       color: var(--muted);
       white-space: nowrap;
     }
-
-    .badge.green {
-      background: var(--accent);
-      color: #04120b;
-    }
-
-    .badge.warn {
-      background: var(--warn);
-      color: #1c1302;
-    }
-
-    .market-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .market-metrics strong {
-      color: var(--text);
-    }
-
-    .trap-note {
-      margin-top: 6px;
-      font-size: 0.74rem;
-      color: var(--warn);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 18px;
-    }
+    .badge.green { background: var(--accent); color: #04120b; }
+    .badge.warn { background: var(--warn); color: #1c1302; }
+    .market-metrics { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+    .market-metrics strong { color: var(--text); }
+    .trap-note { margin-top: 6px; font-size: 0.74rem; color: var(--warn); }
+    footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>+EV Football Pro Engine v2</h1>
-      <p>Bayesian Dixon-Coles • Venue-Calibrated • Night-Before Safe</p>
+      <div>
+        <h1>+EV Football Pro Engine v3</h1>
+        <p>Bayesian Dixon-Coles • Venue-Calibrated</p>
+      </div>
+      <span id="jsStatus" class="status-pill">JS Loading...</span>
     </header>
 
     <div id="errorBanner" class="error-banner"></div>
@@ -332,7 +222,7 @@
       <div class="section-title">2. Flashscore Home / Away Split</div>
 
       <div class="quick-box">
-        <div class="quick-box-title">⚡ Type MP &amp; G (e.g. 15:2) — Auto-Fills Averages Below</div>
+        <div class="quick-box-title">Type MP and G (example 15:2) to Auto-Fill Averages</div>
         <div class="grid-2">
           <div class="grid-2">
             <div>
@@ -381,7 +271,7 @@
 
       <div class="mt-12">
         <div class="slider-header">
-          <label for="homeFormPoints" style="margin:0;">Home 5-Match Form (0–15)</label>
+          <label for="homeFormPoints" style="margin:0;">Home 5-Match Form (0-15)</label>
           <span id="homeFormVal" class="slider-val">8 pts</span>
         </div>
         <input type="range" id="homeFormPoints" min="0" max="15" step="1" value="8" />
@@ -389,59 +279,59 @@
 
       <div class="mt-8">
         <div class="slider-header">
-          <label for="awayFormPoints" style="margin:0;">Away 5-Match Form (0–15)</label>
+          <label for="awayFormPoints" style="margin:0;">Away 5-Match Form (0-15)</label>
           <span id="awayFormVal" class="slider-val">8 pts</span>
         </div>
         <input type="range" id="awayFormPoints" min="0" max="15" step="1" value="8" />
       </div>
 
-      <div class="hint">MP ≥ 7 gives cleaner averages. Form counts last 5 FT games (W=3, D=1, L=0).</div>
+      <div class="hint">MP 7+ gives cleaner averages. Form counts last 5 FT games (W=3, D=1, L=0).</div>
     </div>
 
     <div class="card">
-      <div class="section-title">3. Bookmaker Odds (Check 1.50 – 1.95 Markets)</div>
+      <div class="section-title">3. Bookmaker Odds (Check 1.50 - 1.95 Markets)</div>
 
       <div class="grid-2">
         <div>
           <label for="oddHome">Home Win (1)</label>
-          <input type="number" id="oddHome" step="0.01" min="1.02" placeholder="e.g. 1.75" />
+          <input type="number" id="oddHome" step="0.01" min="1.02" placeholder="1.75" />
         </div>
         <div>
           <label for="oddAway">Away Win (2)</label>
-          <input type="number" id="oddAway" step="0.01" min="1.02" placeholder="e.g. 2.10" />
+          <input type="number" id="oddAway" step="0.01" min="1.02" placeholder="2.10" />
         </div>
       </div>
 
       <div class="grid-2 mt-8">
         <div>
           <label for="odd1X">Home or Draw (1X)</label>
-          <input type="number" id="odd1X" step="0.01" min="1.02" placeholder="e.g. 1.35" />
+          <input type="number" id="odd1X" step="0.01" min="1.02" placeholder="1.35" />
         </div>
         <div>
           <label for="oddX2">Away or Draw (X2)</label>
-          <input type="number" id="oddX2" step="0.01" min="1.02" placeholder="e.g. 1.55" />
+          <input type="number" id="oddX2" step="0.01" min="1.02" placeholder="1.55" />
         </div>
       </div>
 
       <div class="grid-2 mt-8">
         <div>
           <label for="oddOver15">Over 1.5 Goals</label>
-          <input type="number" id="oddOver15" step="0.01" min="1.02" placeholder="e.g. 1.32" />
+          <input type="number" id="oddOver15" step="0.01" min="1.02" placeholder="1.32" />
         </div>
         <div>
           <label for="oddOver25">Over 2.5 Goals</label>
-          <input type="number" id="oddOver25" step="0.01" min="1.02" placeholder="e.g. 1.85" />
+          <input type="number" id="oddOver25" step="0.01" min="1.02" placeholder="1.85" />
         </div>
       </div>
 
       <div class="grid-2 mt-8">
         <div>
           <label for="oddUnder25">Under 2.5 Goals</label>
-          <input type="number" id="oddUnder25" step="0.01" min="1.02" placeholder="e.g. 1.90" />
+          <input type="number" id="oddUnder25" step="0.01" min="1.02" placeholder="1.90" />
         </div>
         <div>
           <label for="oddBtts">BTTS - Yes</label>
-          <input type="number" id="oddBtts" step="0.01" min="1.02" placeholder="e.g. 1.78" />
+          <input type="number" id="oddBtts" step="0.01" min="1.02" placeholder="1.78" />
         </div>
       </div>
     </div>
@@ -470,109 +360,134 @@
       <div id="marketsList"></div>
     </div>
 
-    <footer>SURVIVE TV 📺 • 08022835275</footer>
+    <footer>SURVIVE TV • 08022835275</footer>
   </div>
 
   <script>
-    // Clear any old service worker cache so fresh updates load immediately
+    window.onerror = function (msg, url, line) {
+      var banner = document.getElementById("errorBanner");
+      if (banner) {
+        banner.innerText = "Script Error (Line " + line + "): " + msg;
+        banner.style.display = "block";
+      }
+    };
+
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((r) => r.unregister());
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        for (var i = 0; i < regs.length; i++) {
+          regs[i].unregister();
+        }
       });
     }
 
     function parseGoalsPair(raw) {
       if (!raw) return null;
-      const cleaned = String(raw).trim().replace(/\s+/g, "");
-      const m = cleaned.match(/^(\d+)[:\-\/](\d+)$/);
-      if (!m) return null;
-      return { scored: Number(m[1]), conceded: Number(m[2]) };
+      var text = String(raw).trim();
+      var sep = ":";
+      if (text.indexOf(":") === -1) {
+        if (text.indexOf("-") !== -1) sep = "-";
+        else if (text.indexOf("/") !== -1) sep = "/";
+        else return null;
+      }
+      var parts = text.split(sep);
+      if (parts.length !== 2) return null;
+      var s = parseFloat(parts[0]);
+      var c = parseFloat(parts[1]);
+      if (!isFinite(s) || !isFinite(c) || s < 0 || c < 0) return null;
+      return { scored: s, conceded: c };
     }
 
     function syncFromFlashscore() {
-      const hMP = parseFloat(document.getElementById("homeMP").value);
-      const hPair = parseGoalsPair(document.getElementById("homeG").value);
-      if (Number.isFinite(hMP) && hMP > 0 && hPair) {
+      var hMP = parseFloat(document.getElementById("homeMP").value);
+      var hPair = parseGoalsPair(document.getElementById("homeG").value);
+      if (isFinite(hMP) && hMP > 0 && hPair) {
         document.getElementById("homeAvgScored").value = (hPair.scored / hMP).toFixed(2);
         document.getElementById("homeAvgConceded").value = (hPair.conceded / hMP).toFixed(2);
       }
 
-      const aMP = parseFloat(document.getElementById("awayMP").value);
-      const aPair = parseGoalsPair(document.getElementById("awayG").value);
-      if (Number.isFinite(aMP) && aMP > 0 && aPair) {
+      var aMP = parseFloat(document.getElementById("awayMP").value);
+      var aPair = parseGoalsPair(document.getElementById("awayG").value);
+      if (isFinite(aMP) && aMP > 0 && aPair) {
         document.getElementById("awayAvgScored").value = (aPair.scored / aMP).toFixed(2);
         document.getElementById("awayAvgConceded").value = (aPair.conceded / aMP).toFixed(2);
       }
     }
 
     function computePrediction(input) {
-      const tempoMap = {
+      var tempoMap = {
         low: { homeBase: 1.25, awayBase: 0.95 },
         standard: { homeBase: 1.52, awayBase: 1.18 },
         high: { homeBase: 1.78, awayBase: 1.42 }
       };
-      const { homeBase, awayBase } = tempoMap[input.leagueTempo] || tempoMap.standard;
+      var base = tempoMap[input.leagueTempo] || tempoMap.standard;
+      var homeBase = base.homeBase;
+      var awayBase = base.awayBase;
 
-      const clampAvg = (v, fb) => {
-        const n = Number(v);
-        return Number.isFinite(n) ? Math.min(4.5, Math.max(0.05, n)) : fb;
-      };
-      const clampMP = (v) => {
-        const n = Number(v);
-        return Number.isFinite(n) ? Math.min(38, Math.max(1, n)) : 8;
-      };
-      const clampPts = (v) => {
-        const n = Number(v);
-        return Number.isFinite(n) ? Math.min(15, Math.max(0, n)) : 7.5;
-      };
+      function clampAvg(v, fb) {
+        var n = Number(v);
+        return isFinite(n) ? Math.min(4.5, Math.max(0.05, n)) : fb;
+      }
+      function clampMP(v) {
+        var n = Number(v);
+        return isFinite(n) ? Math.min(38, Math.max(1, n)) : 8;
+      }
+      function clampPts(v) {
+        var n = Number(v);
+        return isFinite(n) ? Math.min(15, Math.max(0, n)) : 7.5;
+      }
 
-      const hMP = clampMP(input.homeMatchesPlayed);
-      const aMP = clampMP(input.awayMatchesPlayed);
+      var hMP = clampMP(input.homeMatchesPlayed);
+      var aMP = clampMP(input.awayMatchesPlayed);
 
-      const adjHAtt = (clampAvg(input.homeAvgScored, homeBase) * hMP + homeBase * 6) / (hMP + 6);
-      const adjHDef = (clampAvg(input.homeAvgConceded, awayBase) * hMP + awayBase * 6) / (hMP + 6);
-      const adjAAtt = (clampAvg(input.awayAvgScored, awayBase) * aMP + awayBase * 6) / (aMP + 6);
-      const adjADef = (clampAvg(input.awayAvgConceded, homeBase) * aMP + homeBase * 6) / (aMP + 6);
+      var adjHAtt = (clampAvg(input.homeAvgScored, homeBase) * hMP + homeBase * 6) / (hMP + 6);
+      var adjHDef = (clampAvg(input.homeAvgConceded, awayBase) * hMP + awayBase * 6) / (hMP + 6);
+      var adjAAtt = (clampAvg(input.awayAvgScored, awayBase) * aMP + awayBase * 6) / (aMP + 6);
+      var adjADef = (clampAvg(input.awayAvgConceded, homeBase) * aMP + homeBase * 6) / (aMP + 6);
 
-      const hPts = clampPts(input.homeFormPoints);
-      const aPts = clampPts(input.awayFormPoints);
+      var hPts = clampPts(input.homeFormPoints);
+      var aPts = clampPts(input.awayFormPoints);
 
-      const hFormMult = 1 + ((hPts - 7.5) / 7.5) * 0.08;
-      const aFormMult = 1 + ((aPts - 7.5) / 7.5) * 0.08;
+      var hFormMult = 1 + ((hPts - 7.5) / 7.5) * 0.08;
+      var aFormMult = 1 + ((aPts - 7.5) / 7.5) * 0.08;
 
-      const lambdaHome = Math.min(4.8, Math.max(0.2, (adjHAtt / homeBase) * (adjADef / homeBase) * homeBase * hFormMult));
-      const lambdaAway = Math.min(4.8, Math.max(0.2, (adjAAtt / awayBase) * (adjHDef / awayBase) * awayBase * aFormMult));
+      var lambdaHome = Math.min(4.8, Math.max(0.2, (adjHAtt / homeBase) * (adjADef / homeBase) * homeBase * hFormMult));
+      var lambdaAway = Math.min(4.8, Math.max(0.2, (adjAAtt / awayBase) * (adjHDef / awayBase) * awayBase * aFormMult));
 
-      const fact = (n) => {
-        let r = 1;
-        for (let i = 2; i <= n; i++) r *= i;
+      function fact(n) {
+        var r = 1;
+        for (var i = 2; i <= n; i++) r *= i;
         return r;
-      };
-      const pois = (lam, k) => (Math.pow(lam, k) * Math.exp(-lam)) / fact(k);
-      const rho = -0.07;
-      const tau = (x, y, lh, la) => {
+      }
+      function pois(lam, k) {
+        return (Math.pow(lam, k) * Math.exp(-lam)) / fact(k);
+      }
+      var rho = -0.07;
+      function tau(x, y, lh, la) {
         if (x === 0 && y === 0) return Math.max(0.05, 1 - lh * la * rho);
         if (x === 0 && y === 1) return Math.max(0.05, 1 + lh * rho);
         if (x === 1 && y === 0) return Math.max(0.05, 1 + la * rho);
         if (x === 1 && y === 1) return Math.max(0.05, 1 - rho);
         return 1;
-      };
+      }
 
-      const cells = [];
-      let sum = 0;
-      for (let h = 0; h <= 8; h++) {
-        for (let a = 0; a <= 8; a++) {
-          const p = pois(lambdaHome, h) * pois(lambdaAway, a) * tau(h, a, lambdaHome, lambdaAway);
-          cells.push({ h, a, p });
+      var cells = [];
+      var sum = 0;
+      for (var h = 0; h <= 8; h++) {
+        for (var a = 0; a <= 8; a++) {
+          var p = pois(lambdaHome, h) * pois(lambdaAway, a) * tau(h, a, lambdaHome, lambdaAway);
+          cells.push({ h: h, a: a, p: p });
           sum += p;
         }
       }
-      cells.forEach((c) => (c.p /= sum));
+      for (var j = 0; j < cells.length; j++) {
+        cells[j].p /= sum;
+      }
 
-      let pHome = 0, pDraw = 0, pAway = 0, pO15 = 0, pO25 = 0, pU25 = 0, pBtts = 0;
-      let topScore = { h: 1, a: 1, p: 0 };
+      var pHome = 0, pDraw = 0, pAway = 0, pO15 = 0, pO25 = 0, pU25 = 0, pBtts = 0;
+      var topScore = { h: 1, a: 1, p: 0 };
 
-      for (const c of cells) {
+      for (var k = 0; k < cells.length; k++) {
+        var c = cells[k];
         if (c.h > c.a) pHome += c.p;
         else if (c.h === c.a) pDraw += c.p;
         else pAway += c.p;
@@ -584,56 +499,56 @@
         if (c.p > topScore.p) topScore = c;
       }
 
-      const gate = input.leagueTier === "lower" ? 0.63 : 0.58;
-      const smallSample = hMP < 7 || aMP < 7;
+      var gate = input.leagueTier === "lower" ? 0.63 : 0.58;
+      var smallSample = hMP < 7 || aMP < 7;
 
-      const mk = (key, label, prob) => {
-        const fairOdds = prob > 0.001 ? Number((1 / prob).toFixed(2)) : 99.0;
-        const odd = Number(input.bookieOdds[key]);
-        const hasOdd = Number.isFinite(odd) && odd > 1.01;
-        const ev = hasOdd ? Number(((prob * odd - 1) * 100).toFixed(1)) : null;
+      function mk(key, label, prob) {
+        var fairOdds = prob > 0.001 ? Number((1 / prob).toFixed(2)) : 99.0;
+        var odd = Number(input.bookieOdds[key]);
+        var hasOdd = isFinite(odd) && odd > 1.01;
+        var ev = hasOdd ? Number(((prob * odd - 1) * 100).toFixed(1)) : null;
 
-        let stake = null;
+        var stake = null;
         if (hasOdd && ev > 0) {
-          const b = odd - 1;
-          const fk = (prob * b - (1 - prob)) / b;
+          var b = odd - 1;
+          var fk = (prob * b - (1 - prob)) / b;
           stake = Number(Math.min(3.0, Math.max(0.25, fk * 0.25 * 100)).toFixed(2));
         }
 
-        const isValueBet = prob >= gate && hasOdd && ev >= 3.0;
-        const isTrapWarning = hasOdd && (ev > 18.0 || smallSample);
+        var isValueBet = prob >= gate && hasOdd && ev >= 3.0;
+        var isTrapWarning = hasOdd && (ev > 18.0 || smallSample);
 
         return {
-          label,
+          label: label,
           prob: Number((prob * 100).toFixed(1)),
-          fairOdds,
+          fairOdds: fairOdds,
           bookieOdds: hasOdd ? odd : null,
           evPercent: ev,
           kellyStake: stake,
           passesGate: prob >= gate,
-          isValueBet,
-          isTrapWarning,
+          isValueBet: isValueBet,
+          isTrapWarning: isTrapWarning,
           trapReason: smallSample
-            ? "Low MP (<7 games) — stats still noisy"
+            ? "Low MP (under 7 games) - stats still noisy"
             : ev > 18.0
-            ? "EV > +18% — verify injuries/rotations before betting"
+            ? "EV above +18% - verify injuries/rotations before betting"
             : null
         };
-      };
+      }
 
       return {
-        matchup: `${input.homeTeam} vs ${input.awayTeam}`,
+        matchup: input.homeTeam + " vs " + input.awayTeam,
         minGatePercent: Math.round(gate * 100),
-        smallSample,
+        smallSample: smallSample,
         homeFormPoints: hPts,
         awayFormPoints: aPts,
         xg: { home: Number(lambdaHome.toFixed(2)), away: Number(lambdaAway.toFixed(2)) },
-        topScoreline: { score: `${topScore.h} - ${topScore.a}`, prob: Number((topScore.p * 100).toFixed(1)) },
+        topScoreline: { score: topScore.h + " - " + topScore.a, prob: Number((topScore.p * 100).toFixed(1)) },
         markets: [
-          mk("homeWin", `${input.homeTeam} Win (1)`, pHome),
-          mk("awayWin", `${input.awayTeam} Win (2)`, pAway),
-          mk("double1X", `${input.homeTeam} or Draw (1X)`, pHome + pDraw),
-          mk("doubleX2", `${input.awayTeam} or Draw (X2)`, pAway + pDraw),
+          mk("homeWin", input.homeTeam + " Win (1)", pHome),
+          mk("awayWin", input.awayTeam + " Win (2)", pAway),
+          mk("double1X", input.homeTeam + " or Draw (1X)", pHome + pDraw),
+          mk("doubleX2", input.awayTeam + " or Draw (X2)", pAway + pDraw),
           mk("over15", "Over 1.5 Goals", pO15),
           mk("over25", "Over 2.5 Goals", pO25),
           mk("under25", "Under 2.5 Goals", pU25),
@@ -643,12 +558,12 @@
     }
 
     function runPrediction() {
-      const errEl = document.getElementById("errorBanner");
+      var errEl = document.getElementById("errorBanner");
       errEl.style.display = "none";
       syncFromFlashscore();
 
       try {
-        const data = computePrediction({
+        var data = computePrediction({
           leagueTier: document.getElementById("leagueTier").value,
           leagueTempo: document.getElementById("leagueTempo").value,
           homeTeam: document.getElementById("homeTeam").value.trim() || "Home Team",
@@ -659,4 +574,105 @@
           homeAvgConceded: parseFloat(document.getElementById("homeAvgConceded").value),
           awayAvgScored: parseFloat(document.getElementById("awayAvgScored").value),
           awayAvgConceded: parseFloat(document.getElementById("awayAvgConceded").value),
-          homeFormPoints: pa
+          homeFormPoints: parseFloat(document.getElementById("homeFormPoints").value),
+          awayFormPoints: parseFloat(document.getElementById("awayFormPoints").value),
+          bookieOdds: {
+            homeWin: parseFloat(document.getElementById("oddHome").value) || null,
+            awayWin: parseFloat(document.getElementById("oddAway").value) || null,
+            double1X: parseFloat(document.getElementById("odd1X").value) || null,
+            doubleX2: parseFloat(document.getElementById("oddX2").value) || null,
+            over15: parseFloat(document.getElementById("oddOver15").value) || null,
+            over25: parseFloat(document.getElementById("oddOver25").value) || null,
+            under25: parseFloat(document.getElementById("oddUnder25").value) || null,
+            bttsYes: parseFloat(document.getElementById("oddBtts").value) || null
+          }
+        });
+
+        document.getElementById("results").style.display = "block";
+        document.getElementById("resMatchTitle").innerText = data.matchup + " (" + data.homeFormPoints + " vs " + data.awayFormPoints + " Form)";
+        document.getElementById("resXg").innerText = data.xg.home + " - " + data.xg.away;
+        document.getElementById("resTopScore").innerText = data.topScoreline.score + " (" + data.topScoreline.prob + "%)";
+        document.getElementById("resGate").innerText = data.minGatePercent + "% Min";
+
+        var sampleAlert = document.getElementById("sampleAlert");
+        if (data.smallSample) {
+          sampleAlert.style.display = "block";
+          sampleAlert.innerText = "Small Sample Alert: One or both teams have under 7 Home/Away league games. Averages are shrunk toward league baseline.";
+        } else {
+          sampleAlert.style.display = "none";
+        }
+
+        var list = document.getElementById("marketsList");
+        list.innerHTML = "";
+
+        for (var i = 0; i < data.markets.length; i++) {
+          var m = data.markets[i];
+          var card = document.createElement("div");
+          card.className = "market-card" + (m.isValueBet && m.isTrapWarning ? " trap-pick" : m.isValueBet ? " value-pick" : "");
+
+          var badgeText = m.passesGate ? "Passes Gate" : "Below Gate";
+          var badgeClass = "badge";
+          if (m.isValueBet && m.isTrapWarning) {
+            badgeText = "Caution (+" + m.evPercent + "%)";
+            badgeClass = "badge warn";
+          } else if (m.isValueBet) {
+            badgeText = "Clean +EV (+" + m.evPercent + "%)";
+            badgeClass = "badge green";
+          } else if (m.evPercent !== null) {
+            badgeText = (m.evPercent > 0 ? "+" : "") + m.evPercent + "% EV";
+          }
+
+          var bookieText = m.bookieOdds !== null ? m.bookieOdds.toFixed(2) : "-";
+          var stakeText = (m.isValueBet && !m.isTrapWarning && m.kellyStake) ? "<span>Stake: <strong>" + m.kellyStake + "%</strong></span>" : "";
+          var trapText = (m.isValueBet && m.trapReason) ? '<div class="trap-note">' + m.trapReason + "</div>" : "";
+
+          card.innerHTML =
+            '<div class="market-top">' +
+              '<span class="market-name">' + m.label + "</span>" +
+              '<span class="' + badgeClass + '">' + badgeText + "</span>" +
+            "</div>" +
+            '<div class="market-metrics">' +
+              "<span>Prob: <strong>" + m.prob + "%</strong></span>" +
+              "<span>Fair: <strong>" + m.fairOdds.toFixed(2) + "</strong></span>" +
+              "<span>Bookie: <strong>" + bookieText + "</strong></span>" +
+              stakeText +
+            "</div>" +
+            trapText;
+
+          list.appendChild(card);
+        }
+
+        document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e) {
+        errEl.innerText = e.message || "Error calculating prediction.";
+        errEl.style.display = "block";
+      }
+    }
+
+    var ids = ["homeMP", "homeG", "awayMP", "awayG"];
+    var evs = ["input", "change", "keyup", "blur"];
+    for (var a = 0; a < ids.length; a++) {
+      var el = document.getElementById(ids[a]);
+      if (el) {
+        for (var b = 0; b < evs.length; b++) {
+          el.addEventListener(evs[b], syncFromFlashscore);
+        }
+      }
+    }
+
+    document.getElementById("homeFormPoints").addEventListener("input", function () {
+      document.getElementById("homeFormVal").innerText = this.value + " pts";
+    });
+    document.getElementById("awayFormPoints").addEventListener("input", function () {
+      document.getElementById("awayFormVal").innerText = this.value + " pts";
+    });
+    document.getElementById("calcBtn").addEventListener("click", runPrediction);
+
+    var statusPill = document.getElementById("jsStatus");
+    if (statusPill) {
+      statusPill.innerText = "Engine Ready";
+      statusPill.className = "status-pill ok";
+    }
+  </script>
+</body>
+</html>
