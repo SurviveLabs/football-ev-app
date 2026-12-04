@@ -6,7 +6,7 @@ export default function handler(req, res) {
   try {
     const {
       leagueTier = "major",
-      leagueTempo = "standard", // "low" | "standard" | "high"
+      leagueTempo = "standard",
       homeTeam = "Home Team",
       awayTeam = "Away Team",
       homeMatchesPlayed = 8,
@@ -20,15 +20,13 @@ export default function handler(req, res) {
       bookieOdds = {}
     } = req.body || {};
 
-    // 1. True League Home & Away Goal Baselines (stops weak/strong matchups from distorting the denominator)
     const tempoMap = {
-      low: { homeBase: 1.25, awayBase: 0.95 },      // e.g. NPFL, Greece, Argentina, Ligue 2
-      standard: { homeBase: 1.52, awayBase: 1.18 }, // e.g. EPL, La Liga, Serie A, Championship
-      high: { homeBase: 1.78, awayBase: 1.42 }      // e.g. Bundesliga, Eredivisie, Austria, Youth/Reserves
+      low: { homeBase: 1.25, awayBase: 0.95 },
+      standard: { homeBase: 1.52, awayBase: 1.18 },
+      high: { homeBase: 1.78, awayBase: 1.42 }
     };
     const { homeBase, awayBase } = tempoMap[leagueTempo] || tempoMap.standard;
 
-    // 2. Clamp inputs safely
     const clampAvg = (v, fallback) => {
       const n = Number(v);
       return Number.isFinite(n) ? Math.min(4.5, Math.max(0.05, n)) : fallback;
@@ -50,8 +48,6 @@ export default function handler(req, res) {
     const rawAAtt = clampAvg(awayAvgScored, awayBase);
     const rawADef = clampAvg(awayAvgConceded, homeBase);
 
-    // 3. Bayesian Empirical Shrinkage toward League Venue Baseline (prior strength k = 6 matches)
-    // Prevents 5-6 early games or one 5-0 blowout from creating fake 85% probabilities
     const K_PRIOR = 6;
     const shrink = (raw, mp, prior) => (raw * mp + prior * K_PRIOR) / (mp + K_PRIOR);
 
@@ -60,14 +56,12 @@ export default function handler(req, res) {
     const adjAAtt = shrink(rawAAtt, aMP, awayBase);
     const adjADef = shrink(rawADef, aMP, homeBase);
 
-    // 4. Relative Attack & Defense Strength Ratios (exact Dixon-Coles venue formulation)
     const homeAttackStrength = adjHAtt / homeBase;
     const awayDefenseWeakness = adjADef / homeBase;
 
     const awayAttackStrength = adjAAtt / awayBase;
     const homeDefenseWeakness = adjHDef / awayBase;
 
-    // 5. Dampened 0-15 Form Momentum (±8% max swing so recent 5 games refine, not hijack, season data)
     const hPts = clampPts(homeFormPoints);
     const aPts = clampPts(awayFormPoints);
 
@@ -77,7 +71,6 @@ export default function handler(req, res) {
     const lambdaHome = Math.min(4.8, Math.max(0.2, homeAttackStrength * awayDefenseWeakness * homeBase * hFormMult));
     const lambdaAway = Math.min(4.8, Math.max(0.2, awayAttackStrength * homeDefenseWeakness * awayBase * aFormMult));
 
-    // 6. Dixon-Coles Scoreline Matrix (0-8 goals) with bounded rho
     const factorial = (n) => {
       let r = 1;
       for (let i = 2; i <= n; i++) r *= i;
@@ -111,7 +104,6 @@ export default function handler(req, res) {
       cell.prob /= totalProb;
     });
 
-    // 7. Aggregate All Core + Safety Markets
     let probHomeWin = 0;
     let probDraw = 0;
     let probAwayWin = 0;
@@ -140,7 +132,6 @@ export default function handler(req, res) {
     const probDouble1X = probHomeWin + probDraw;
     const probDoubleX2 = probAwayWin + probDraw;
 
-    // Stricter probability gate: 58% Major Leagues, 63% Lower/Niche Leagues
     const minGate = leagueTier === "lower" ? 0.63 : 0.58;
     const smallSample = hMP < 7 || aMP < 7;
 
@@ -150,7 +141,6 @@ export default function handler(req, res) {
       const hasBookie = Number.isFinite(bookieRaw) && bookieRaw > 1.01;
       const evPercent = hasBookie ? Number(((prob * bookieRaw - 1) * 100).toFixed(1)) : null;
 
-      // Quarter-Kelly stake percentage (capped at 3% bankroll max)
       let kellyStake = null;
       if (hasBookie && evPercent > 0) {
         const b = bookieRaw - 1;
@@ -159,7 +149,7 @@ export default function handler(req, res) {
       }
 
       const passesGate = prob >= minGate;
-      const isPositiveEv = hasBookie && evPercent >= 3.0; // Require at least +3% real edge over vig
+      const isPositiveEv = hasBookie && evPercent >= 3.0;
       const isTrapWarning = hasBookie && (evPercent > 18.0 || smallSample);
 
       return {
