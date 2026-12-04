@@ -113,12 +113,6 @@
       gap: 10px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
     .mt-8 { margin-top: 8px; }
     .mt-10 { margin-top: 10px; }
     .mt-12 { margin-top: 12px; }
@@ -362,26 +356,58 @@
 
       <!-- Optional Instant G (15:2) Auto-Fill -->
       <div class="quick-box">
-        <div class="quick-box-title">⚡ Optional: Paste Flashscore MP &amp; G (e.g. 15:2) to Auto-Fill Averages</div>
+        <div class="quick-box-title">⚡ Paste Flashscore MP &amp; G (e.g. 15:2) to Auto-Fill Averages</div>
         <div class="grid-2">
           <div class="grid-2">
             <div>
               <label for="homeMP">Home MP</label>
-              <input type="number" id="homeMP" value="8" min="1" max="38" oninput="syncFromFlashscore()" />
+              <input
+                type="number"
+                id="homeMP"
+                value="8"
+                min="1"
+                max="38"
+                oninput="syncFromFlashscore()"
+                onchange="syncFromFlashscore()"
+                onkeyup="syncFromFlashscore()"
+              />
             </div>
             <div>
               <label for="homeG">Home G</label>
-              <input type="text" id="homeG" placeholder="15:2" oninput="syncFromFlashscore()" />
+              <input
+                type="text"
+                id="homeG"
+                placeholder="15:2"
+                oninput="syncFromFlashscore()"
+                onchange="syncFromFlashscore()"
+                onkeyup="syncFromFlashscore()"
+              />
             </div>
           </div>
           <div class="grid-2">
             <div>
               <label for="awayMP">Away MP</label>
-              <input type="number" id="awayMP" value="8" min="1" max="38" oninput="syncFromFlashscore()" />
+              <input
+                type="number"
+                id="awayMP"
+                value="8"
+                min="1"
+                max="38"
+                oninput="syncFromFlashscore()"
+                onchange="syncFromFlashscore()"
+                onkeyup="syncFromFlashscore()"
+              />
             </div>
             <div>
               <label for="awayG">Away G</label>
-              <input type="text" id="awayG" placeholder="9:11" oninput="syncFromFlashscore()" />
+              <input
+                type="text"
+                id="awayG"
+                placeholder="9:11"
+                oninput="syncFromFlashscore()"
+                onchange="syncFromFlashscore()"
+                onkeyup="syncFromFlashscore()"
+              />
             </div>
           </div>
         </div>
@@ -527,25 +553,30 @@
   </div>
 
   <script>
+    function parseGoalsPair(raw) {
+      if (!raw) return null;
+      const cleaned = String(raw).trim().replace(/\s+/g, "");
+      const match = cleaned.match(/^(\d+)[:\-\/](\d+)$/);
+      if (!match) return null;
+      return {
+        scored: Number(match[1]),
+        conceded: Number(match[2])
+      };
+    }
+
     function syncFromFlashscore() {
       const hMP = Number(document.getElementById("homeMP").value);
-      const hG = document.getElementById("homeG").value.trim();
-      if (hMP > 0 && hG.includes(":")) {
-        const [f, a] = hG.split(":").map(Number);
-        if (Number.isFinite(f) && Number.isFinite(a)) {
-          document.getElementById("homeAvgScored").value = (f / hMP).toFixed(2);
-          document.getElementById("homeAvgConceded").value = (a / hMP).toFixed(2);
-        }
+      const hPair = parseGoalsPair(document.getElementById("homeG").value);
+      if (hMP > 0 && hPair) {
+        document.getElementById("homeAvgScored").value = (hPair.scored / hMP).toFixed(2);
+        document.getElementById("homeAvgConceded").value = (hPair.conceded / hMP).toFixed(2);
       }
 
       const aMP = Number(document.getElementById("awayMP").value);
-      const aG = document.getElementById("awayG").value.trim();
-      if (aMP > 0 && aG.includes(":")) {
-        const [f, a] = aG.split(":").map(Number);
-        if (Number.isFinite(f) && Number.isFinite(a)) {
-          document.getElementById("awayAvgScored").value = (f / aMP).toFixed(2);
-          document.getElementById("awayAvgConceded").value = (a / aMP).toFixed(2);
-        }
+      const aPair = parseGoalsPair(document.getElementById("awayG").value);
+      if (aMP > 0 && aPair) {
+        document.getElementById("awayAvgScored").value = (aPair.scored / aMP).toFixed(2);
+        document.getElementById("awayAvgConceded").value = (aPair.conceded / aMP).toFixed(2);
       }
     }
 
@@ -557,6 +588,8 @@
 
     async function runPrediction() {
       showError("");
+      syncFromFlashscore();
+
       const btn = document.getElementById("calcBtn");
       btn.disabled = true;
       btn.innerText = "Calculating...";
@@ -651,28 +684,4 @@
           : `<span>Bookie: <strong>—</strong></span>`;
 
         const stakeInfo = m.isValueBet && !m.isTrapWarning && m.kellyStake
-          ? `<span>Stake: <strong>${m.kellyStake}%</strong></span>`
-          : "";
-
-        const trapHtml = (m.isValueBet && m.trapReason)
-          ? `<div class="trap-note">⚠️ ${m.trapReason}</div>`
-          : "";
-
-        card.innerHTML = `
-          <div class="market-top">
-            <span class="market-name">${m.label}</span>
-            <span class="${badgeClass}">${badgeText}</span>
-          </div>
-          <div class="market-metrics">
-            <span>Prob: <strong>${m.prob}%</strong></span>
-            <span>Fair: <strong>${m.fairOdds.toFixed(2)}</strong></span>
-            ${oddsInfo}
-            ${stakeInfo}
-          </div>
-          ${trapHtml}
-        `;
-
-        list.appendChild(card);
-      });
-
-      document.getElementById("results").scrollIntoView({ behavior: "
+ 
